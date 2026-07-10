@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# EVU Ventures — Team Hub
 
-## Getting Started
+One app for the whole org: logins for every member and manager level,
+meeting attendance tracking, a Trello-style kanban board, a permanent
+contribution ledger, and an analytics dashboard with pie charts — all in
+the same place.
 
-First, run the development server:
+## Features
+
+- **Role-based logins** — three levels: Member, Manager (team lead), and
+  C-Suite. Each sees what their role allows.
+- **Kanban board** — Backlog / In Progress / Review / Done per team, with
+  drag-and-drop (plus button fallback), assignees, and point weights.
+- **Meetings & attendance** — team or org-wide meetings; leads mark
+  Present / Late / Absent / Excused for each person.
+- **Contribution ledger** — every completed card and attended meeting is
+  stamped to the member's permanent record automatically; managers can also
+  log manual credits (e.g. event help). Analytics read only from this ledger.
+- **Analytics dashboard** — stat tiles, contribution-share pie charts (by
+  member, and by team for C-suite), and per-member attendance rates.
+
+## Roles
+
+| Ability | Member | Manager | C-Suite |
+|---|---|---|---|
+| View boards, meetings, ledger, dashboard | ✓ (own team scope) | ✓ (own team scope) | ✓ (org-wide) |
+| Create/move cards | own team | own team | any team |
+| Create meetings | — | own team | any team + org-wide |
+| Mark attendance | — | own team | any meeting |
+| Log manual contributions | — | own team | anyone |
+
+## Getting started
 
 ```bash
+npm install
+cp .env.example .env
+npm run setup     # creates the SQLite db and seeds demo data
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3000 and sign in with a demo account
+(password for all: `evu2026`):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Role | Email |
+|---|---|
+| C-Suite (CEO) | ceo@evuventures.com |
+| Manager (Growth) | priya@evuventures.com |
+| Member (Growth) | alex@evuventures.com |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Stack
 
-## Learn More
+Next.js (App Router) · TypeScript · Prisma + SQLite · Tailwind CSS ·
+Recharts · JWT session cookies (jose) with bcrypt passwords.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+SQLite keeps the demo zero-config; for production, switch the Prisma
+datasource to Postgres (e.g. Supabase/Neon) — the schema is portable as-is.

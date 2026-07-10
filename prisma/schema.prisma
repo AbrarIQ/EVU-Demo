@@ -1,0 +1,92 @@
+// EVU Ventures — team tracking & analytics
+// SQLite via Prisma. Enums are not supported on SQLite, so role/status
+// fields are strings constrained by the constants in lib/constants.ts.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  title        String?
+  passwordHash String
+  role         String   @default("MEMBER") // MEMBER | MANAGER | EXEC
+  teamId       String?
+  team         Team?    @relation(fields: [teamId], references: [id])
+  createdAt    DateTime @default(now())
+
+  tasksAssigned   Task[]             @relation("assignee")
+  tasksCreated    Task[]             @relation("taskCreator")
+  meetingsCreated Meeting[]
+  attendance      AttendanceRecord[]
+  contributions   Contribution[]
+}
+
+model Team {
+  id       String    @id @default(cuid())
+  name     String    @unique
+  users    User[]
+  tasks    Task[]
+  meetings Meeting[]
+}
+
+model Meeting {
+  id          String             @id @default(cuid())
+  title       String
+  date        DateTime
+  teamId      String? // null = org-wide meeting
+  team        Team?              @relation(fields: [teamId], references: [id])
+  createdById String
+  createdBy   User               @relation(fields: [createdById], references: [id])
+  attendance  AttendanceRecord[]
+  createdAt   DateTime           @default(now())
+}
+
+model AttendanceRecord {
+  id        String   @id @default(cuid())
+  meetingId String
+  meeting   Meeting  @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status    String // PRESENT | LATE | ABSENT | EXCUSED
+  createdAt DateTime @default(now())
+
+  @@unique([meetingId, userId])
+}
+
+model Task {
+  id          String    @id @default(cuid())
+  title       String
+  description String?
+  status      String    @default("BACKLOG") // BACKLOG | IN_PROGRESS | REVIEW | DONE
+  points      Int       @default(1)
+  teamId      String
+  team        Team      @relation(fields: [teamId], references: [id])
+  assigneeId  String?
+  assignee    User?     @relation("assignee", fields: [assigneeId], references: [id])
+  createdById String
+  createdBy   User      @relation("taskCreator", fields: [createdById], references: [id])
+  createdAt   DateTime  @default(now())
+  completedAt DateTime?
+}
+
+// The permanent ledger: every task completion, meeting attendance, or
+// manually logged effort lands here. Analytics read from this table only.
+model Contribution {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String // TASK_COMPLETED | MEETING_ATTENDED | MANUAL
+  points    Int      @default(1)
+  note      String
+  taskId    String?
+  meetingId String?
+  createdAt DateTime @default(now())
+}
